@@ -47,11 +47,10 @@ This defines a 433MHz 'socket'.  It has 4 separate items, 2 inputs for state-tra
     Switch PIR_1 "Motion Sensor 1" (Persist_Change) {mqtt="<[mosquitto:ninjaCape/input/11:state:ON:010101010101010101010101]"}
 ### Ninja Eyes / Ninja Status Light
 These are a bit tricky.  I had to write two JavaScript 'transformation' functions to convert from RGB (for the NinjaCape) to HSB color (for openHAB) and vice-versa.
-The JavaScript functions are in the repo here (add link here)
+The JavaScript functions are [ninjaEyesColor](https://github.com/perrin7/ninjacape-mqtt-bridge/blob/master/ninjaEyesColor.js) for inputs and [ninjaEyesOutput](https://github.com/perrin7/ninjacape-mqtt-bridge/blob/master/ninjaEyesOutput.js) for outputs
 
     Color NinjaEyes    {mqtt="<[mosquitto:ninjaCape/input/1007:state:JS(ninjaEyesColor.js)],
 							  >[mosquitto:ninjaCape/output/1007:command:*:JS(ninjaEyesOutput.js)]"}
 
     Color StatusLight   {mqtt="<[mosquitto:ninjaCape/input/999:state:JS(ninjaEyesColor.js)],
 							   >[mosquitto:ninjaCape/output/999:command:*:JS(ninjaEyesOutput.js)]"}
-
