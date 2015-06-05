@@ -9,9 +9,12 @@ You don't need to use openHAB, you could use anything that can publish/subscribe
 ## openHAB item configuration examples
 The MQTT messages from the ninjaCape are structure as follows:
 
-    ninjaCape/input/<DeviceType>/<DeviceAddress>
+    topic: ninjaCape/input/<DeviceType>
+    payload: <DeviceAddress>
     or
-    ninjaCape/output/<DeviceType>/<DeviceAddress>
+    topic: ninjaCape/output/<DeviceType>
+    payload: <DeviceAddress>
+
 Where \<DeviceType\> is the ID number specified by the ninjaCape.  The ones I've discovered are below.
 
 Device Type  | Device
