@@ -5,6 +5,10 @@ You don't need to use openHAB, you could use anything that can publish/subscribe
 
 ## Prerequisites
 1. [mosquitto](http://mosquitto.org/) installed on the local network (I've got it installed on the NinjaBlock)
+2. Python and the following packages:
+    * serial
+    * [paho.mqtt.client](https://www.eclipse.org/paho/clients/python/)
+    * json
 
 ## openHAB item configuration examples
 The MQTT messages from the ninjaCape are structure as follows:
@@ -15,7 +19,8 @@ The MQTT messages from the ninjaCape are structure as follows:
     topic: ninjaCape/output/<DeviceType>
     payload: <DeviceAddress>
 
-Where \<DeviceType\> is the ID number specified by the ninjaCape.  The ones I've discovered are below.
+Where \<DeviceType\> is the ID number specified by the ninjaCape.  The one's I've used are below. 
+A full list is provided [here](http://shop.ninjablocks.com/pages/device-ids)
 
 Device Type  | Device
 ------------ | -------------
@@ -51,6 +56,7 @@ This defines a 433MHz 'socket'.  It has 4 separate items, 2 inputs for state-tra
 ### Ninja Eyes / Ninja Status Light
 These are a bit tricky.  I had to write two JavaScript 'transformation' functions to convert from RGB (for the NinjaCape) to HSB color (for openHAB) and vice-versa.
 The JavaScript functions are [ninjaEyesColor](https://github.com/perrin7/ninjacape-mqtt-bridge/blob/master/ninjaEyesColor.js) for inputs and [ninjaEyesOutput](https://github.com/perrin7/ninjacape-mqtt-bridge/blob/master/ninjaEyesOutput.js) for outputs.
+You have to add the transformation files to the configurations/transform sub-folder in your openHAB directory.
 
     Color NinjaEyes    {mqtt="<[mosquitto:ninjaCape/input/1007:state:JS(ninjaEyesColor.js)],
 							  >[mosquitto:ninjaCape/output/1007:command:*:JS(ninjaEyesOutput.js)]"}
