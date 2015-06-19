@@ -120,14 +120,24 @@ Your sitemap will look like this (if following the example)
     }
     }
 
-Now lets start up the ninjacape-mqtt-bridge and start up openhab (assuming you have downloaded the ninjacape bridge to the default directory of openHAB)
+Now lets start up the ninjacape-mqtt-bridge and start up openhab 
+Download the python script
+
+    wget https://github.com/perrin7/ninjacape-mqtt-bridge/blob/master/ninjaCapeSerialMQTTBridge.py
+
+Make it executable
+
+   chmod +x ninjaCapeSerialMQTTBridge.py
 
 **MAKE SURE YOU STOP THE NINJABLOCK SERVICE FIRST**
 
     cd /opt/openhab
-    service ninjablock stop
-    service start openhab
-    ./ninjacape-mqtt-bridge.py
+    service ninjablock stop OR service ninjablocks stop
+    service openhab start
+
+Start the ninjacape bridge
+
+    ./ninjaCapeSerialMQTTBridge.py
 
 For now, the ninjacape bridge will use the terminal (until its daemonised). Wait for openhab to fully initialise (It takes about 3 minutes on the raspberry pi to fully initialise everything) Once its ready open a browser and go to http://ninja.local:8080
 
