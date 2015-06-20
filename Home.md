@@ -9,6 +9,7 @@ You don't need to use openHAB, you could use anything that can publish/subscribe
     * serial
     * [paho.mqtt.client](https://www.eclipse.org/paho/clients/python/)
     * json
+    * python-daemon (for mrwhale's pull request)
 
 ## openHAB item configuration examples
 The MQTT messages from the ninjaCape are structure as follows:
