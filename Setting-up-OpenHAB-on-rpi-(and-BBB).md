@@ -123,8 +123,6 @@ Your sitemap will look like this (if following the example)
 Now lets start up the ninjacape-mqtt-bridge and start up openhab 
 Download the python script
 
-    wget https://github.com/perrin7/ninjacape-mqtt-bridge/blob/master/ninjaCapeSerialMQTTBridge.py
-
 Make it executable
 
    chmod +x ninjaCapeSerialMQTTBridge.py
