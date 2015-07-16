@@ -21,7 +21,7 @@ We will also need a mqtt broker (and client)
 
     sudo apt-get install mosquitto
     sudo apt-get install mosquitto-clients
-    sudo mkdir /opt/openhab
+    
 
 ##2 - Install openHAB##
 
