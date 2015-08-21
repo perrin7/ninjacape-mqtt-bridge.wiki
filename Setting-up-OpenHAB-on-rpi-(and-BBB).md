@@ -1,6 +1,6 @@
 So here are some steps I took to install and configure openHAB on my Raspberry pi with a ninja crust (Steps could be applied just as easily to those with a Beagleboard too!)
 
-##1 - Install some prereqs##
+## Install some prereqs##
 
 We need pip to install some python pre-reqs
 
@@ -12,7 +12,15 @@ We need Java (You can installed the old, v7 if you want - just replace 8 with 7)
 
     sudo apt-get install oracle-java8-jdk
 
+or in the BBB
+
+    sudo apt-get install openjdk-7-jre
+
 We will also need a mqtt broker (and client)
+
+    sudo apt-get install mosquitto
+
+or
 
     wget http://repo.mosquitto.org/debian/mosquitto-repo.gpg.key
     sudo apt-key add mosquitto-repo.gpg.key
@@ -23,7 +31,23 @@ We will also need a mqtt broker (and client)
     sudo apt-get install mosquitto-clients
     
 
-##2 - Install openHAB##
+## Stop and disable ninja software##
+
+    service ninjablock stop OR service ninjablocks stop
+    echo manual | sudo tee /etc/init/wifisetup.override
+    echo manual | sudo tee /etc/init/ninjablock.override
+
+
+## Install openHAB##
+
+The [easy way](https://github.com/openhab/openhab/wiki/Linux---OS-X)
+
+    curl 'https://bintray.com/user/downloadSubjectPublicKey?username=openhab' | sudo apt-key add -
+    echo "deb http://dl.bintray.com/openhab/apt-repo stable main" | sudo tee /etc/apt/sources.list.d/openhab.list
+    sudo apt-get update
+    sudo apt-get install openhab-runtime openhab-addon-binding-mqtt openhab-addon-io-myopenhab
+
+or
 
     sudo mkdir /opt/openhab/
     cd /opt/openhab/
@@ -53,7 +77,7 @@ install addons
     rm distribution-1.7.0-addons.zip
 
 
-#3 Configure openHAB with ninja stuff#
+## Configure openHAB with ninja stuff#
 
 First thing you will probably want to do is to make openHAB start at startup (or be able to daemonise it)
 
@@ -120,23 +144,44 @@ Your sitemap will look like this (if following the example)
     }
     }
 
+
+## Starting services
+
 Now lets start up the ninjacape-mqtt-bridge and start up openhab 
-Download the python script
 
-Make it executable
+Download the python script and make it executable
 
-   chmod +x ninjaCapeSerialMQTTBridge.py
-
-**MAKE SURE YOU STOP THE NINJABLOCK SERVICE FIRST**
-
-    cd /opt/openhab
-    service ninjablock stop OR service ninjablocks stop
+    curl --create-dirs -o /opt/openhab/ninjaCapeSerialMQTTBridge.py https://raw.githubusercontent.com/perrin7/ninjacape-mqtt-bridge/master/ninjaCapeSerialMQTTBridge.py
+    chmod +x ninjaCapeSerialMQTTBridge.py
+    sudo curl -o /etc/init/mqttbridge.conf https://raw.githubusercontent.com/perrin7/ninjacape-mqtt-bridge/master/mqttbridge.conf
+    service mqttbridge start
     service openhab start
 
-Start the ninjacape bridge
 
-    ./ninjaCapeSerialMQTTBridge.py
-
-For now, the ninjacape bridge will use the terminal (until its daemonised). Wait for openhab to fully initialise (It takes about 3 minutes on the raspberry pi to fully initialise everything) Once its ready open a browser and go to http://ninja.local:8080
+Wait for openhab to fully initialise (It takes about 3 minutes on the raspberry pi to fully initialise everything) Once its ready open a browser and go to http://ninja.local:8080
 
 this will open up openHAB's browser UI and you should be able to interact with your 433mhz devices on your ninjablock!
+
+## Troubleshooting
+
+### Running out of memory
+
+If the system runs out of memory you may find that OpenHab is killed by the kernel when running out of memory. If you get a line like
+
+    ninjablock kernel: [1894103.106658] Killed process 21933 (java) total-vm:393992kB, anon-rss:151156kB, file-rss:164kB
+
+in `/var/log/kern.log` then you are running out of memory
+
+Change the `JAVA_ARGS` line in `/etc/default/openhab` to
+
+    JAVA_ARGS="-Xmx125M -XX:MaxPermSize=50M -XX:+HeapDumpOnOutOfMemoryError"
+
+and restart openhab `sudo service openhab restart`
+
+If openhab still gets killed, you may create a swap file
+
+    sudo dd if=/dev/zero of=/mnt/swap.1 bs=1M count=512
+    sudo chmod 600 /mnt/swap.1
+    sudo mkswap /mnt/swap.1
+    sudo swapon /mnt/swap.1
+    sudo echo "/mnt/swap.1	/mnt/swap.1	swap	defaults	0	0" >> /etc/fstab
